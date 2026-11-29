@@ -4,9 +4,9 @@
 [![Flutter 3.41.9](https://img.shields.io/badge/Flutter-3.41.9-54C5F8.svg)](https://flutter.dev/)
 [![PocketBase 0.42.2](https://img.shields.io/badge/PocketBase-0.42.2-B8DBE4.svg)](https://pocketbase.io/)
 
-TWO 是一个为两个人设计的私密联系空间。双方可以共享限时状态、发送快捷关心、文字、语音和附件，也可以在当前空间内使用 AI 建议与独立 AI 对话。
+TWO 是一个为两个人设计的联系空间。双方可以共享限时状态、发送快捷关心、文字、语音和附件，也可以在当前空间内使用 AI 建议与独立 AI 对话。特别适合在校用不到手机的高中生。
 
-同一套 Flutter 客户端覆盖 Android 手机、Huawei Watch 3、iPhone 和 Web；服务端基于 PocketBase，并通过服务端 Hook 实现两人空间、消息幂等、附件保留、AI、通知和管理能力。
+同一套 Flutter 客户端覆盖 Android 手机、Wearos、iPhone 和 Web；服务端基于 PocketBase，并通过服务端 Hook 实现两人空间、消息幂等、附件保留、AI、通知和管理能力。
 
 > 这是源码仓库，不提供可直接使用的公共账号、生产 API、签名密钥或服务密钥。克隆后需要自行部署 PocketBase，并在构建客户端时传入自己的 API 地址。
 
