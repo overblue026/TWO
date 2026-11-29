@@ -1,0 +1,72 @@
+name: TWO iPhone IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: HTTPS PocketBase API base URL
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/flutter_app
+    env:
+      PUB_HOSTED_URL: https://pub.flutter-io.cn
+      TWO_API_URL: ${{ inputs.api_url }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Flutter 3.41.9
+        run: |
+          git clone --depth 1 --branch 3.41.9 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" precache --ios
+          xcodebuild -version
+      - name: Check Dart and build for iPhone
+        run: |
+          case "$TWO_API_URL" in
+            https://*) ;;
+            *) echo "api_url must use HTTPS" >&2; exit 1 ;;
+          esac
+          flutter pub get --enforce-lockfile
+          flutter analyze --no-pub
+          flutter test --no-pub
+          flutter build ios --release --no-codesign --no-pub --build-name=1.0.12 --build-number=24 \
+            --dart-define=TWO_API_URL="$TWO_API_URL"
+      - name: Package and verify unsigned IPA
+        run: |
+          app="$PWD/build/ios/iphoneos/Runner.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = 'two.overblue.cn'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$app/Info.plist")" = 'TWO'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = '1.0.12'
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = '24'
+          xcrun lipo "$app/Runner" -verify_arch arm64
+          build_info="$(xcrun vtool -show-build "$app/Runner")"
+          printf '%s\n' "$build_info"
+          grep -Eq '^[[:space:]]*platform[[:space:]]+(IOS|2)[[:space:]]*$' <<< "$build_info"
+          test ! -e "$app/embedded.mobileprovision"
+          output="$RUNNER_TEMP/two-ios"
+          mkdir -p "$output/Payload"
+          ditto "$app" "$output/Payload/Runner.app"
+          cd "$output"
+          zip -qry TWO-iPhone-unsigned.ipa Payload
+          unzip -tq TWO-iPhone-unsigned.ipa
+          shasum -a 256 TWO-iPhone-unsigned.ipa > TWO-iPhone-unsigned.ipa.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: TWO-iPhone-unsigned
+          path: |
+            ${{ runner.temp }}/two-ios/TWO-iPhone-unsigned.ipa
+            ${{ runner.temp }}/two-ios/TWO-iPhone-unsigned.ipa.sha256
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

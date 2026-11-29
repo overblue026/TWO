@@ -1,0 +1,32 @@
+name: two_probe
+description: "TWO, a private space for two people."
+publish_to: 'none'
+version: 1.0.11+23
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  cupertino_icons: 1.0.8
+  file_picker: 13.4.1
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: 11.2.0
+  http: 1.6.0
+  just_audio: 0.10.6
+  liquid_glass_widgets: 1.17.5
+  native_glass_navbar: 1.0.3
+  package_info_plus: 10.2.2
+  path_provider: 2.1.5
+  pocketbase: 0.26.0
+  record: 6.2.1
+  unicode_emojis: 0.5.1
+  web: 1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

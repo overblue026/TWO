@@ -1,0 +1,22 @@
+[Unit]
+Description=TWO PocketBase backend
+After=network.target
+
+[Service]
+User=two-pocketbase
+Group=two-pocketbase
+WorkingDirectory=/opt/two-pocketbase
+StateDirectory=two-pocketbase
+StateDirectoryMode=0700
+EnvironmentFile=/etc/two-pocketbase/backend.env
+ExecStart=/opt/two-pocketbase/pocketbase serve --http=127.0.0.1:18966 --dir=/var/lib/two-pocketbase --hooksDir=/opt/two-pocketbase/pb_hooks --migrationsDir=/opt/two-pocketbase/pb_migrations --encryptionEnv=TWO_SETTINGS_ENCRYPTION_KEY --dev=false --hooksWatch=false
+Restart=on-failure
+RestartSec=2s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

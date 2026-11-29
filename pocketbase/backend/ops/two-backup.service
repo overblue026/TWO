@@ -1,0 +1,11 @@
+[Unit]
+Description=TWO encrypted PocketBase backup
+Requires=two-pocketbase.service
+After=two-pocketbase.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/two-backup/backup.env
+ExecStart=/opt/two-pocketbase/ops/backup.sh
+UMask=0077
+TimeoutStartSec=45min
